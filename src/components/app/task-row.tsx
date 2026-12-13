@@ -73,10 +73,16 @@ export function TaskRow({ task, assignee, onEdit, showAssignee = true }: { task:
       <DropdownMenu>
         <DropdownMenuTrigger className="rounded-md p-1.5 text-muted-foreground hover:bg-muted" aria-label="Task options"><MoreHorizontal className="size-4" /></DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => snooze.mutate({ t: task, days: 1 })}><Clock /> Snooze 1 day</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => snooze.mutate({ t: task, days: 7 })}><Clock /> Snooze 1 week</DropdownMenuItem>
+          {isDone ? (
+            <DropdownMenuItem onClick={() => complete.mutate(task)}><Check /> Reopen task</DropdownMenuItem>
+          ) : (
+            <>
+              <DropdownMenuItem onClick={() => snooze.mutate({ t: task, days: 1 })}><Clock /> Snooze 1 day</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => snooze.mutate({ t: task, days: 7 })}><Clock /> Snooze 1 week</DropdownMenuItem>
+            </>
+          )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => onEdit(task)}>Reschedule / edit…</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onEdit(task)}>{isDone ? "Edit…" : "Reschedule / edit…"}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
