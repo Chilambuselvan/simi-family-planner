@@ -25,6 +25,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -75,6 +76,7 @@ export type Database = {
           postal_code: string | null
           street: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country?: string | null
@@ -109,6 +111,7 @@ export type Database = {
           refresh_token: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token?: string | null
           access_token_expires_at?: string | null
@@ -141,6 +144,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           family_id: string
@@ -172,6 +176,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           icon?: string
           id?: string
@@ -205,6 +210,7 @@ export type Database = {
           purchase_date: string | null
           warranty_expiry: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           contact_email?: string | null
@@ -259,6 +265,7 @@ export type Database = {
           family_id: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_color?: string
           created_at?: string
@@ -299,6 +306,7 @@ export type Database = {
           status: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           category?: string | null
@@ -357,6 +365,7 @@ export type Database = {
           source: string
           waste_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           family_id: string
@@ -393,7 +402,7 @@ export type Database = {
     }
     Functions: {
       create_family: { Args: { _name: string }; Returns: string }
-      current_family_id: { Args: never; Returns: string }
+      current_family_id: { Args: Record<PropertyKey, never>; Returns: string }
       join_family: { Args: { _code: string }; Returns: string }
       owns_google_account: { Args: { _account_id: string }; Returns: boolean }
     }
