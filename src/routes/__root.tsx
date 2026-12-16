@@ -146,6 +146,13 @@ function RootComponent() {
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
 
+  useEffect(() => {
+    // Ask the browser not to evict this origin's storage under disk pressure — the
+    // login session lives in localStorage, and installed/standalone PWAs are the
+    // most exposed to silent eviction since there's no tab keeping the origin "active".
+    void navigator.storage?.persist?.().catch(() => {});
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
