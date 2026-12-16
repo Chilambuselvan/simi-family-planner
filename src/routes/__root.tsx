@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { installAuthDiagnosticsListeners, recordAuthEvent } from "@/lib/auth-diagnostics";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -137,7 +138,8 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      recordAuthEvent(event, !!session);
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event === "SIGNED_OUT") queryClient.clear();
@@ -152,6 +154,8 @@ function RootComponent() {
     // most exposed to silent eviction since there's no tab keeping the origin "active".
     void navigator.storage?.persist?.().catch(() => {});
   }, []);
+
+  useEffect(() => installAuthDiagnosticsListeners(), []);
 
   return (
     <QueryClientProvider client={queryClient}>

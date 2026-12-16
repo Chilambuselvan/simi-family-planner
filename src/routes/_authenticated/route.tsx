@@ -1,8 +1,10 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Suspense } from "react";
-import { Boxes, CalendarDays, ClipboardCheck, Home, ListChecks, LogOut, Trash2, Users } from "lucide-react";
+import { Boxes, CalendarDays, ClipboardCheck, Home, ListChecks, LogOut, ScrollText, Trash2, Users } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { authDiagnosticsText, recordAuthEvent } from "@/lib/auth-diagnostics";
 import { meQuery } from "@/lib/queries";
 import { MemberAvatar } from "@/components/app/member-avatar";
 import { NotificationBell } from "@/components/app/notification-bell";
@@ -15,7 +17,10 @@ export const Route = createFileRoute("/_authenticated")({
     // Read the session saved on this device (refreshing it if needed). getUser() needs the network,
     // so a phone waking up offline or on flaky signal looked "signed out" and bounced to /auth.
     const { data } = await supabase.auth.getSession();
-    if (!data.session) throw redirect({ to: "/auth" });
+    if (!data.session) {
+      recordAuthEvent("beforeLoad:no-session", false);
+      throw redirect({ to: "/auth" });
+    }
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),
   component: AppLayout,
@@ -46,6 +51,17 @@ function AppLayout() {
     qc.clear();
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
+  }
+
+  async function copyDiagnostics() {
+    const text = authDiagnosticsText();
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Sign-in diagnostics copied — paste them wherever you're reporting the issue");
+    } catch {
+      toast.error("Couldn't copy automatically — check the browser console for the log instead");
+      console.info(text);
+    }
   }
 
   return (
@@ -82,6 +98,7 @@ function AppLayout() {
                 <DropdownMenuLabel>{me.profile.display_name}<div className="text-xs font-normal text-muted-foreground">{me.email}</div></DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild><Link to="/family"><Users /> Family & settings</Link></DropdownMenuItem>
+                <DropdownMenuItem onClick={copyDiagnostics}><ScrollText /> Copy sign-in diagnostics</DropdownMenuItem>
                 <DropdownMenuItem onClick={signOut}><LogOut /> Sign out</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

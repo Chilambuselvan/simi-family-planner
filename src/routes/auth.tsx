@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Home } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { authDiagnosticsText } from "@/lib/auth-diagnostics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -83,6 +84,21 @@ function AuthPage() {
                   {mode === "signin" ? "Create an account" : "Sign in"}
                 </button>
               </p>
+              {mode === "signin" && (
+                <p className="mt-3 text-center text-xs text-muted-foreground">
+                  Got signed out unexpectedly?{" "}
+                  <button
+                    className="underline underline-offset-4 hover:text-foreground"
+                    onClick={async () => {
+                      const text = authDiagnosticsText();
+                      try { await navigator.clipboard.writeText(text); toast.success("Diagnostics copied"); }
+                      catch { console.info(text); toast.error("Couldn't copy — see the browser console"); }
+                    }}
+                  >
+                    Copy sign-in diagnostics
+                  </button>
+                </p>
+              )}
             </>
           )}
         </div>
